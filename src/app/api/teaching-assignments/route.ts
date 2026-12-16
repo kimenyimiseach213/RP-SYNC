@@ -50,8 +50,8 @@ export async function POST(request: Request) {
   try {
     await db.$transaction(pairs.map(pair => db.teachingAssignment.create({
       data: {
-        lecturerId: actor.id,
-        cohortId: pair.cohortId,
+        lecturer: { connect: { id: actor.id } },
+        cohort: { connect: { id: pair.cohortId } },
         module: { connectOrCreate: { where: { name: pair.moduleName }, create: { name: pair.moduleName } } },
       },
     })));
