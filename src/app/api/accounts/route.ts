@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   const unitId = typeof body.unitId === "string" ? body.unitId : "";
   const unit = role === "PRINCIPAL" ? null : await db.unit.findUnique({ where: { id: unitId } });
   const needsAcademicUnit = role === "HOD" || role === "LECTURER";
-  if (role !== "PRINCIPAL" && (!unit || (needsAcademicUnit && unit.type !== "ACADEMIC") || (role === "MANAGEMENT_HEAD" && unit.type !== "MANAGEMENT"))) {
+  if (role !== "PRINCIPAL" && (!unit || !unit.active || (needsAcademicUnit && unit.type !== "ACADEMIC") || (role === "MANAGEMENT_HEAD" && unit.type !== "MANAGEMENT"))) {
     return NextResponse.json({ error: "Choose an academic department for an HOD or teacher, or a management unit for a management head." }, { status: 400 });
   }
   try {

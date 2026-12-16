@@ -31,7 +31,7 @@ export async function GET() {
     where.OR = [{ senderId: actor.id }, { unitId: actor.unitId }, { audience: "ENTIRE_COLLEGE" }];
   }
   let notices = await db.notice.findMany({
-    where, include: { sender: { select: { fullName: true, role: true } }, cohort: true,
+    where, include: { sender: { select: { id: true, fullName: true, role: true } }, cohort: true,
       receipts: { where: { userId: actor.id }, select: { seenAt: true, acknowledgedAt: true } } },
     orderBy: { createdAt: "desc" }, take: 50,
   });
@@ -41,7 +41,7 @@ export async function GET() {
     });
     await db.user.update({ where: { id: actor.id }, data: { lastVisitedAt: new Date() } });
     notices = await db.notice.findMany({
-      where, include: { sender: { select: { fullName: true, role: true } }, cohort: true,
+      where, include: { sender: { select: { id: true, fullName: true, role: true } }, cohort: true,
         receipts: { where: { userId: actor.id }, select: { seenAt: true, acknowledgedAt: true } } },
       orderBy: { createdAt: "desc" }, take: 50,
     });
@@ -86,16 +86,17 @@ export async function POST(req: Request) {
   let recipients: any = {};
   if (actor.role === "LECTURER") {
     const a = actor.assignments.find(x => x.cohortId === b.cohortId && x.moduleId === b.moduleId);
-    if (!a) return NextResponse.json({ error: "Choose one of your assigned class/module pairs." }, { status: 403 });
+    if (!a || !a.cohort.active || !a.cohort.unit.active) return NextResponse.json({ error: "Choose an active assigned class/module pair." }, { status: 403 });
     audience = "CLASS_MODULE"; cohortId = a.cohortId; moduleId = a.moduleId; unitId = a.cohort.unitId;
     recipients = { classId: cohortId, role: "STUDENT", status: "ACTIVE" };
   } else if (actor.role === "HOD") {
+    if (!actor.unit?.active) return NextResponse.json({ error: "Your department is archived. Ask the Super Admin for help." }, { status: 403 });
     if (!isOneOf(audience, ["DEPARTMENT_STUDENTS", "DEPARTMENT_LECTURERS", "DEPARTMENT_BOTH", "CLASS_MODULE"] as const))
       return NextResponse.json({ error: "Choose an audience within your department." }, { status: 403 });
     const requestedCohortId = typeof b.cohortId === "string" ? b.cohortId : "";
-    const cohort = requestedCohortId ? await db.cohort.findUnique({ where: { id: requestedCohortId } }) : null;
+    const cohort = requestedCohortId ? await db.cohort.findUnique({ where: { id: requestedCohortId }, include: { unit: true } }) : null;
     if (audience === "CLASS_MODULE" && !cohort) return NextResponse.json({ error: "Choose a class for a class-specific notice." }, { status: 400 });
-    if (cohort && cohort.unitId !== actor.unitId) return NextResponse.json({ error: "That class is outside your department." }, { status: 403 });
+    if (cohort && (!cohort.active || !cohort.unit.active || cohort.unitId !== actor.unitId)) return NextResponse.json({ error: "Choose an active class in your department." }, { status: 403 });
     if (cohort) { audience = "CLASS_MODULE"; cohortId = cohort.id; }
     recipients = { unitId: actor.unitId, status: "ACTIVE", role: cohortId ? "STUDENT" : audience === "DEPARTMENT_LECTURERS" ? "LECTURER" : { in: ["STUDENT", "LECTURER"] }, ...(cohortId ? { classId: cohortId } : {}) };
   } else if (actor.role === "PRINCIPAL") {

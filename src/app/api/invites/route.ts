@@ -42,8 +42,8 @@ export async function POST(request: Request) {
   }
   const uniquePairs = new Set(pairs.map(pair => `${pair.cohortId}:${pair.moduleName.toLowerCase()}`));
   if (uniquePairs.size !== pairs.length) return NextResponse.json({ error: "Remove duplicate class/module assignments." }, { status: 400 });
-  const cohorts = await db.cohort.findMany({ where: { id: { in: [...new Set(pairs.map(pair => pair.cohortId))] } }, include: { unit: true } });
-  if (cohorts.length !== new Set(pairs.map(pair => pair.cohortId)).size || cohorts.some(cohort => cohort.unit.type !== "ACADEMIC" || (actor.role === "HOD" && cohort.unitId !== actor.unitId))) {
+  const cohorts = await db.cohort.findMany({ where: { id: { in: [...new Set(pairs.map(pair => pair.cohortId))] }, active: true, unit: { active: true, type: "ACADEMIC" } }, include: { unit: true } });
+  if (cohorts.length !== new Set(pairs.map(pair => pair.cohortId)).size || cohorts.some(cohort => (actor.role === "HOD" && cohort.unitId !== actor.unitId))) {
     return NextResponse.json({ error: "Choose academic classes within your department." }, { status: 403 });
   }
   if (await db.user.findUnique({ where: { email } })) return NextResponse.json({ error: "An account already uses this email." }, { status: 409 });

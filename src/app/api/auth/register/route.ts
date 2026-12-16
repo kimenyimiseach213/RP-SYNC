@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Complete the required fields with valid email, class, and field lengths; password must be 12–200 characters." }, { status: 400 });
   }
   const cohort = await db.cohort.findUnique({ where: { id: classId }, include: { unit: true } });
-  if (!cohort || cohort.unit.type !== "ACADEMIC" || unitId !== cohort.unitId) {
+  if (!cohort || !cohort.active || !cohort.unit.active || cohort.unit.type !== "ACADEMIC" || unitId !== cohort.unitId) {
     return NextResponse.json({ error: "Choose a valid class in the selected academic department." }, { status: 400 });
   }
   try {

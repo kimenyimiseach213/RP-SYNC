@@ -33,10 +33,12 @@ RP Sync is a mobile-first campus communication system for Rwanda Polytechnic –
 - The server stores passwords as bcrypt hashes and uses a signed, HTTP-only session cookie.
 - Role checks restrict account, structure, analytics, invite, and notice operations.
 - Staff can create notices with title, message, category, urgency, and optional room/time details.
+- Lecturers without saved assignments choose the classes they teach and the lesson for each class at first sign-in; each class can have a different lesson.
 - A notice is delivered to eligible active users and stored with an individual receipt.
 - Authorized readers can view their notice feed and mark a notice seen or acknowledged.
 - Notice authors and the Super Admin can retrieve, update, and delete individual notices.
 - Super Admins can maintain units/classes and view delivery/read analytics.
+- Units and classes with linked records can be archived from active lists without deleting their history.
 - HODs can invite lecturers; invite tokens are single-use and expire after 48 hours.
 
 ## Non-functional requirements

@@ -99,7 +99,7 @@ erDiagram
 
 ## Relationships
 
-- A unit contains classes and can group staff or notices. A unit with dependent accounts, classes, or notices cannot be deleted until those records are removed or reassigned.
+- A unit contains classes and can group staff or notices. Empty units can be deleted; units or classes with dependent accounts, assignments, or notices are archived so those records remain intact and are hidden from active selections.
 - A user may belong to one unit and one class. A user can author notices and receive invites.
 - `teaching_assignments` joins lecturers, classes, and modules while enforcing one assignment for each combination.
 - A notice can target a unit, class, or module and is authored by one user.
@@ -107,7 +107,7 @@ erDiagram
 
 ## Data lifecycle
 
-Deleting a notice cascades its receipts. Deleting a user cascades their receipts and invitations, while notice sender references are restricted to preserve the author audit trail. A deleted class or unit must first have dependent accounts/assignments/notices removed or reassigned through the structure API. Deleting a module clears the optional module reference on notices and assignments are removed by cascade.
+Deleting a notice cascades its receipts. Deleting a user cascades their receipts and invitations, while notice sender references are restricted to preserve the author audit trail. Removing a class or unit with dependent accounts, assignments, or notices archives it through the structure API; empty records can be deleted. Deleting a module clears the optional module reference on notices and assignments are removed by cascade.
 
 ## Enumerated values
 

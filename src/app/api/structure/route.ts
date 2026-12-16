@@ -8,7 +8,7 @@ const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 export async function GET() {
   const [units, cohorts] = await Promise.all([
     db.unit.findMany({ where: { active: true }, include: { _count: { select: { users: true, cohorts: true, notices: true } } }, orderBy: { name: "asc" } }),
-    db.cohort.findMany({ where: { active: true, unit: { type: "ACADEMIC" } }, include: { unit: true, _count: { select: { students: true } } }, orderBy: [{ unit: { name: "asc" } }, { name: "asc" }] }),
+    db.cohort.findMany({ where: { active: true, unit: { type: "ACADEMIC", active: true } }, include: { unit: true, _count: { select: { students: true } } }, orderBy: [{ unit: { name: "asc" } }, { name: "asc" }] }),
   ]);
   return NextResponse.json({ units, cohorts });
 }
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
       const unitId = typeof body.unitId === "string" ? body.unitId : "";
       if (!UUID.test(unitId)) return NextResponse.json({ error: "Choose a valid academic department." }, { status: 400 });
       const unit = await db.unit.findUnique({ where: { id: unitId } });
-      if (!unit || unit.type !== "ACADEMIC") return NextResponse.json({ error: "Choose an academic department." }, { status: 400 });
+      if (!unit || !unit.active || unit.type !== "ACADEMIC") return NextResponse.json({ error: "Choose an active academic department." }, { status: 400 });
       const cohort = await db.cohort.create({ data: { name, unitId: unit.id } });
       return NextResponse.json({ ok: true, cohort }, { status: 201 });
     }
@@ -58,13 +58,22 @@ export async function DELETE(request: Request) {
     if (body.type === "cohort") {
       const row = await db.cohort.findUnique({ where: { id }, include: { _count: { select: { students: true, assignments: true, notices: true } } } });
       if (!row) return NextResponse.json({ error: "Class not found." }, { status: 404 });
-      if (row._count.students || row._count.assignments || row._count.notices) return NextResponse.json({ error: "Remove the class's users, teaching assignments and notices first." }, { status: 409 });
+      if (row._count.students || row._count.assignments || row._count.notices) {
+        await db.cohort.update({ where: { id }, data: { active: false } });
+        return NextResponse.json({ ok: true, archived: true });
+      }
       await db.cohort.delete({ where: { id } });
       return NextResponse.json({ ok: true });
     }
     const row = await db.unit.findUnique({ where: { id }, include: { _count: { select: { users: true, cohorts: true, notices: true } } } });
     if (!row) return NextResponse.json({ error: "Department not found." }, { status: 404 });
-    if (row._count.users || row._count.cohorts || row._count.notices) return NextResponse.json({ error: "Remove or reassign the department's users, classes and notices first." }, { status: 409 });
+    if (row._count.users || row._count.cohorts || row._count.notices) {
+      await db.$transaction(async transaction => {
+        await transaction.cohort.updateMany({ where: { unitId: id }, data: { active: false } });
+        await transaction.unit.update({ where: { id }, data: { active: false } });
+      });
+      return NextResponse.json({ ok: true, archived: true });
+    }
     await db.unit.delete({ where: { id } });
     return NextResponse.json({ ok: true });
   } catch {
