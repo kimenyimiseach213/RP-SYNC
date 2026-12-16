@@ -1,0 +1,173 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  PRINCIPAL
+  HOD
+  MANAGEMENT_HEAD
+  LECTURER
+  STUDENT
+}
+enum AccountStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+}
+enum UnitType {
+  ACADEMIC
+  MANAGEMENT
+}
+enum NoticeType {
+  GENERAL
+  ROOM_SWAP
+  CLASS_CANCELLED
+  CLASS_RESCHEDULED
+  EXAM_SCHEDULE
+  HOSTEL_HYGIENE
+}
+enum Urgency {
+  NORMAL
+  URGENT
+}
+enum AudienceType {
+  ALL_LECTURERS
+  ALL_STUDENTS
+  ENTIRE_COLLEGE
+  DEPARTMENT_STUDENTS
+  DEPARTMENT_LECTURERS
+  DEPARTMENT_BOTH
+  CLASS_MODULE
+}
+
+model User {
+  id String @id @default(uuid()) @db.Char(36)
+  fullName String @map("full_name") @db.VarChar(120)
+  email String @unique @db.VarChar(191)
+  phone String? @db.VarChar(30)
+  registrationNumber String? @unique @map("registration_number") @db.VarChar(50)
+  passwordHash String @map("password_hash") @db.VarChar(255)
+  role Role
+  status AccountStatus @default(ACTIVE)
+  unitId String? @map("unit_id") @db.Char(36)
+  classId String? @map("class_id") @db.Char(36)
+  lastVisitedAt DateTime? @map("last_visited_at") @db.DateTime(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  unit Unit? @relation(fields: [unitId], references: [id])
+  class Cohort? @relation(fields: [classId], references: [id])
+  invites Invite[]
+  assignments TeachingAssignment[]
+  notices Notice[]
+  receipts NoticeReceipt[]
+  @@index([role, status])
+  @@index([unitId])
+  @@index([classId])
+  @@map("users")
+}
+
+model Unit {
+  id String @id @default(uuid()) @db.Char(36)
+  name String @unique @db.VarChar(100)
+  code String? @unique @db.VarChar(20)
+  type UnitType
+  active Boolean @default(true)
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  users User[]
+  cohorts Cohort[]
+  notices Notice[]
+  @@map("units")
+}
+
+model Cohort {
+  id String @id @default(uuid()) @db.Char(36)
+  name String @db.VarChar(100)
+  unitId String @map("unit_id") @db.Char(36)
+  active Boolean @default(true)
+  unit Unit @relation(fields: [unitId], references: [id])
+  students User[]
+  assignments TeachingAssignment[]
+  notices Notice[]
+  @@unique([unitId, name])
+  @@index([unitId])
+  @@map("cohorts")
+}
+
+model Module {
+  id String @id @default(uuid()) @db.Char(36)
+  name String @unique @db.VarChar(100)
+  assignments TeachingAssignment[]
+  notices Notice[]
+  @@map("modules")
+}
+
+model TeachingAssignment {
+  id String @id @default(uuid()) @db.Char(36)
+  lecturerId String @map("lecturer_id") @db.Char(36)
+  cohortId String @map("cohort_id") @db.Char(36)
+  moduleId String @map("module_id") @db.Char(36)
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  lecturer User @relation(fields: [lecturerId], references: [id], onDelete: Cascade)
+  cohort Cohort @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+  module Module @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  @@unique([lecturerId, cohortId, moduleId])
+  @@index([cohortId, moduleId])
+  @@map("teaching_assignments")
+}
+
+model Invite {
+  id String @id @default(uuid()) @db.Char(36)
+  tokenHash String @unique @map("token_hash") @db.Char(64)
+  userId String @map("user_id") @db.Char(36)
+  expiresAt DateTime @map("expires_at") @db.DateTime(3)
+  usedAt DateTime? @map("used_at") @db.DateTime(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([expiresAt, usedAt])
+  @@map("invites")
+}
+
+model Notice {
+  id String @id @default(uuid()) @db.Char(36)
+  senderId String @map("sender_id") @db.Char(36)
+  unitId String? @map("unit_id") @db.Char(36)
+  cohortId String? @map("cohort_id") @db.Char(36)
+  moduleId String? @map("module_id") @db.Char(36)
+  title String @db.VarChar(180)
+  body String @db.Text
+  type NoticeType @default(GENERAL)
+  urgency Urgency @default(NORMAL)
+  audience AudienceType
+  originalRoom String? @map("original_room") @db.VarChar(80)
+  newRoom String? @map("new_room") @db.VarChar(80)
+  originalTime DateTime? @map("original_time") @db.DateTime(3)
+  newTime DateTime? @map("new_time") @db.DateTime(3)
+  classDate DateTime? @map("class_date") @db.DateTime(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  sender User @relation(fields: [senderId], references: [id])
+  unit Unit? @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  cohort Cohort? @relation(fields: [cohortId], references: [id])
+  module Module? @relation(fields: [moduleId], references: [id], onDelete: SetNull)
+  receipts NoticeReceipt[]
+  @@index([createdAt])
+  @@index([cohortId, moduleId])
+  @@map("notices")
+}
+
+model NoticeReceipt {
+  id String @id @default(uuid()) @db.Char(36)
+  noticeId String @map("notice_id") @db.Char(36)
+  userId String @map("user_id") @db.Char(36)
+  deliveredAt DateTime @default(now()) @map("delivered_at") @db.DateTime(3)
+  seenAt DateTime? @map("seen_at") @db.DateTime(3)
+  acknowledgedAt DateTime? @map("acknowledged_at") @db.DateTime(3)
+  notice Notice @relation(fields: [noticeId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([noticeId, userId])
+  @@index([userId, seenAt])
+  @@map("notice_receipts")
+}

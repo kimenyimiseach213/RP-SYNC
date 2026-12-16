@@ -1,0 +1,1 @@
+import{redirect}from"next/navigation";import{sessionUser}from"@/lib/auth";import{Dashboard}from"@/components/Dashboard";export default async function Home(){const user=await sessionUser();if(!user)redirect("/login");return <Dashboard user={JSON.parse(JSON.stringify(user))}/>}
