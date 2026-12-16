@@ -4,10 +4,10 @@ info:
   version: 1.0.0
   description: REST API for role-based campus notices, delivery receipts, college structure, accounts, and pilot analytics at Rwanda Polytechnic – Kigali College.
 servers:
+  - url: https://rp-sync.vercel.app
+    description: Production deployment
   - url: http://localhost:3000
     description: Local development
-  - url: https://YOUR_DEPLOYMENT_HOST
-    description: Replace with the deployed application URL
 tags:
   - name: Authentication
   - name: Notices

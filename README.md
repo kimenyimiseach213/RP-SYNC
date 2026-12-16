@@ -9,6 +9,14 @@ RP Sync is a campus communication and notice tracking system for Rwanda Polytech
 - `bcryptjs` password hashing, signed HTTP-only session cookies, and a basic login-attempt limit.
 - OpenAPI 3.0 API reference, available at `/api-docs.html` when the app is running.
 
+## Live deployment
+
+- Application: <https://rp-sync.vercel.app>
+- Swagger UI: <https://rp-sync.vercel.app/api-docs.html>
+- OpenAPI specification: <https://rp-sync.vercel.app/openapi.yaml>
+
+The Vercel frontend is deployed. API operations and sign-in currently need a production MySQL-compatible database; Vercel runtime logs report that `DATABASE_URL` is not configured yet. See the [deployment guide](./docs/deployment.md) for the remaining setup.
+
 ## Run locally
 
 Requirements: Node.js 20 or newer and MySQL 8 / MariaDB 10.6 or newer. XAMPP is supported.
@@ -44,7 +52,7 @@ All seeded demo accounts use `Password123!`.
 | Student, Year 2 GDA | `student.gda@rp.ac.rw` |
 | Student, Year 2 FTV | `student.ftv@rp.ac.rw` |
 
-These are demonstration credentials. Change them and set a unique production session secret before deploying a public instance.
+These are demonstration credentials. The production deployment cannot use them until the database is configured and seeded. Keep the public demo separate from real campus records, and use unique administrator credentials and a unique session secret before storing real data.
 
 ## Assessment and project documents
 
@@ -57,7 +65,7 @@ These are demonstration credentials. Change them and set a unique production ses
 
 ## API documentation
 
-Start the app and visit <http://localhost:3000/api-docs.html>. The Swagger UI reads the checked-in OpenAPI file at `/openapi.yaml`. Endpoints use JSON. Protected endpoints require the `rps_session` cookie established by `POST /api/auth/login`.
+For local development, visit <http://localhost:3000/api-docs.html>. The live Swagger UI is at <https://rp-sync.vercel.app/api-docs.html>. It reads the checked-in OpenAPI file at `/openapi.yaml`. Endpoints use JSON. Protected endpoints require the `rps_session` cookie established by `POST /api/auth/login`.
 
 ## Email invites
 
