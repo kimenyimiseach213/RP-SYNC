@@ -1,6 +1,9 @@
 node_modules/
 .next/
 .env
+.env.cloud.local
+.rp-sync-transfer.local.json
+.cloud-import/
 *.log
 tmp/
 .dev-server.*

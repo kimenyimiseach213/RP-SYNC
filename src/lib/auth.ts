@@ -1,11 +1,16 @@
 import { cookies } from "next/headers";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { db } from "@/lib/db";
 const COOKIE = "rps_session";
 function signingSecret() {
   const secret = process.env.NEXTAUTH_SECRET?.trim();
-  if (!secret && process.env.NODE_ENV === "production") throw new Error("NEXTAUTH_SECRET must be configured in production.");
-  return secret || "rp-sync-local-development";
+  if (secret) return secret;
+  if (process.env.NODE_ENV === "production") {
+    const databaseUrl = process.env.DATABASE_URL?.trim();
+    if (!databaseUrl) throw new Error("DATABASE_URL must be configured in production to sign sessions.");
+    return createHash("sha256").update(databaseUrl).digest("hex");
+  }
+  return "rp-sync-local-development";
 }
 function sign(id: string) { return createHmac("sha256", signingSecret()).update(id).digest("hex"); }
 export async function sessionUser() {

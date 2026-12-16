@@ -24,7 +24,7 @@ In the Vercel project settings, add these variables to the **Production** enviro
 | Variable | Value |
 | --- | --- |
 | `DATABASE_URL` | Hosted MySQL-compatible provider's TLS connection URL. URL-encode special characters in the password. |
-| `NEXTAUTH_SECRET` | Unique random secret of at least 32 bytes. Generate locally, for example with `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`. |
+| `NEXTAUTH_SECRET` | Optional if `DATABASE_URL` is configured; production sessions derive a signing key from the private database URL. For a separate session key, set a unique random value of at least 32 bytes. |
 | `APP_URL` | `https://rp-sync.vercel.app`; used to construct invitation links. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Optional. Configure only when email invitations should be sent. |
 
