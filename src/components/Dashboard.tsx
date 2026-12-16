@@ -24,6 +24,140 @@ function NoticeIcon({type}:any){if(type==="ROOM_SWAP"||type==="CLASS_RESCHEDULED
 function Empty({text}:any){return <div className="empty-state"><div><Bell size={19}/></div><b>{text}</b></div>}
 function Analytics({stats,onExport}:any){return <><div className="welcome-row"><div><div className="eyebrow">ICT ADMINISTRATION · PILOT REPORT</div><h1>Campus analytics</h1><p>Measure delivery, engagement and the impact of RP Sync.</p></div><div className="welcome-actions"><button className="secondary-btn" onClick={()=>window.print()}><FileText size={16}/> Print / PDF</button><button className="primary-btn" onClick={onExport}><Download size={16}/> Export CSV</button></div></div><div className="stats-grid">{[["TOTAL NOTICES",stats?.notices??0,MessageSquare],["READ RATE",`${stats?.readRate??0}%`,Eye],["AVG. TIME TO READ",`${stats?.avgMinutes??0} min`,Clock3],["ADMIN HOURS SAVED",`${stats?.hoursSaved??0} hrs`,TrendingUp]].map(([l,v,I]:any)=><div className="stat-card" key={l}><div className="stat-icon stat-blue"><I size={18}/></div><span className="stat-name">{l}</span><strong>{v}</strong><small>Pilot period · all departments</small></div>)}</div><div className="content-grid"><section className="panel feed-panel"><div className="panel-heading"><div><h2>Pilot impact summary</h2><p>Reporting data from all active campus notices</p></div><span className="live-pill"><i/> LIVE</span></div><div className="analytics-summary"><div><span>Notices delivered</span><b>{stats?.receipts??0}</b><small>Across {stats?.notices??0} published updates</small></div><div><span>Notice reach</span><b>{stats?.users??0}</b><small>Registered campus accounts</small></div><div><span>Estimated admin time recovered</span><b>{stats?.hoursSaved??0} hours</b><small>Based on 4 minutes saved per notice relay</small></div></div><button className="report-btn" onClick={onExport}><Download size={15}/> Download full pilot report<ArrowRight size={14}/></button></section><section className="panel department-panel"><div className="panel-heading"><div><h2>College structure</h2><p>Departments and units</p></div><Building2 size={17}/></div>{stats?.units?.map((u:any,i:number)=><div className="dept-row" key={u.id}><span className={`dept-avatar dept-${i%4}`}>{u.name.slice(0,2).toUpperCase()}</span><span className="dept-copy"><b>{u.name}</b><small>{u.type.toLowerCase()} · {u._count.cohorts} classes</small></span><span className="dept-rate">{u._count.users} members</span></div>)}</section></div></>}
 function LecturerSection({onInvite,user}:any){const[data,D]=useState<any[]>([]),[err,E]=useState("");useEffect(()=>{fetch("/api/people").then(async r=>{const j=await r.json();if(r.ok)D(j.users||[]);else E(j.error)})},[]);return <><div className="welcome-row"><div><div className="eyebrow">DEPARTMENT MANAGEMENT</div><h1>Lecturers</h1><p>Manage your teaching team and module assignments.</p></div><button className="primary-btn" onClick={onInvite}><Plus size={17}/> Invite lecturer</button></div><section className="panel full-panel"><div className="panel-heading"><div><h2>Department teaching team</h2><p>{user.unit?.name||"Your department"}</p></div><Users size={18}/></div>{err?<Empty text={err}/>:data.map(p=><div className="person-row" key={p.id}><div className="avatar avatar-light">{p.fullName.split(" ").map((x:string)=>x[0]).slice(0,2).join("")}</div><div className="person-info"><b>{p.fullName}</b><small>{p.email}</small><div className="assignment-chips">{p.assignments?.map((a:any)=><span key={a.id}>{a.cohort.name} · {a.module.name}</span>)}</div></div><span className={`status-pill ${p.status.toLowerCase()}`}>{p.status}</span></div>)}{!data.length&&!err&&<Empty text="No lecturers listed yet. Invite your first lecturer to get started."/>}</section></>}
-function StructureSection({data}:any){const[mode,M]=useState(""),[busy,B]=useState(false),[err,E]=useState("");async function remove(id:string,type:string,name:string){if(!window.confirm(`Delete ${type==="unit"?"department":"class"} �${name}�?`))return;B(true);E("");const r=await fetch("/api/structure",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,type})}),d=await r.json();B(false);if(!r.ok){E(d.error);return}window.location.reload()}async function submit(e:any){e.preventDefault();B(true);E("");const f=new FormData(e.currentTarget),values=Object.fromEntries(f),account=mode==="account",url=account?"/api/accounts":"/api/structure",body=account?values:{...values,action:mode};const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}),d=await r.json();B(false);if(!r.ok){E(d.error);return}window.location.reload()}return <><div className="welcome-row"><div><div className="eyebrow">ICT ADMINISTRATION</div><h1>College structure</h1><p>Academic departments, campus units and registered classes.</p></div><div className="welcome-actions"><button className="secondary-btn" onClick={()=>{E("");M("account")}}><Users size={15}/> Add leadership</button><button className="primary-btn" onClick={()=>{E("");M("unit")}}><Plus size={15}/> Add unit</button></div></div><div className="structure-grid">{data.units.map((u:any)=><section className="panel structure-card" key={u.id}><div className="dept-avatar dept-1">{u.name.slice(0,2).toUpperCase()}</div><span className="unit-type">{u.type}</span><h2>{u.name}</h2><p>{u.code||"Rwanda Polytechnic · Kigali College"}</p><div className="structure-count"><Users size={15}/>{u._count?.users??0} accounts <span>·</span> <BookOpen size={15}/>{u._count?.cohorts??0} classes</div><div className="cohort-list">{data.cohorts.filter((c:any)=>c.unitId===u.id).map((c:any)=><span key={c.id}>{c.name}<button type="button" title={`Delete ${c.name}`} onClick={()=>remove(c.id,"cohort",c.name)}><Trash2 size={13}/></button></span>)}</div><button type="button" className="manage-link" onClick={()=>remove(u.id,"unit",u.name)}><Trash2 size={13}/> Delete department</button>{u.type==="ACADEMIC"&&<button className="manage-link" onClick={()=>{M("cohort");E(u.id)}}><Plus size={13}/> Add class to {u.name}</button>}</section>)}</div>{mode&&<div className="modal-backdrop" onMouseDown={e=>e.target===e.currentTarget&&M("")}><div className="modal-card"><div className="modal-head"><div><span className="eyebrow">ICT ADMINISTRATION</span><h2>{mode==="unit"?"Add campus unit":mode==="cohort"?"Register a class":"Create leadership account"}</h2></div><button className="icon-button" onClick={()=>M("")}><X size={18}/></button></div><form onSubmit={submit}>{mode==="unit"?<><label>Unit name<input name="name" required placeholder="e.g. Civil Engineering or Hygiene"/></label><label>Unit type<select name="type"><option value="ACADEMIC">Academic department</option><option value="MANAGEMENT">Campus management unit</option></select></label><label>Short code<input name="code" placeholder="Optional"/></label></>:mode==="cohort"?<><label>Department<select name="unitId" defaultValue={err&&err.length===36?err:""} required>{data.units.filter((u:any)=>u.type==="ACADEMIC").map((u:any)=><option value={u.id} key={u.id}>{u.name}</option>)}</select></label><label>Class name<input name="name" required placeholder="e.g. Year 1 Civil Engineering"/></label></>:<><label>Full name<input name="fullName" required placeholder="Name"/></label><label>Email<input name="email" type="email" required placeholder="name@rp.ac.rw"/></label><label>Role<select name="role"><option value="PRINCIPAL">Principal</option><option value="HOD">Head of Department</option><option value="MANAGEMENT_HEAD">Management Unit Head</option></select></label><label>Department or unit<select name="unitId"><option value="">Select unit for HOD / unit head</option>{data.units.map((u:any)=><option key={u.id} value={u.id}>{u.name} · {u.type}</option>)}</select></label><label>Temporary password<input name="password" type="password" minLength={12} required placeholder="At least 12 characters"/></label></>}{err&&err.length!==36&&<div className="error">{err}</div>}<div className="modal-actions"><button type="button" className="secondary-btn" onClick={()=>M("")}>Cancel</button><button className="primary-btn" disabled={busy}>{busy?"Saving…":<>Save changes <Check size={15}/></>}</button></div></form></div></div>}</>}
+function StructureSection({ data }: any) {
+  const [mode, setMode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [accountRole, setAccountRole] = useState('HOD');
+  const accountUnits = accountRole === 'MANAGEMENT_HEAD'
+    ? data.units.filter((unit: any) => unit.type === 'MANAGEMENT')
+    : data.units.filter((unit: any) => unit.type === 'ACADEMIC');
 
+  async function remove(id: string, type: string, name: string) {
+    const label = type === 'unit' ? 'department' : 'class';
+    if (!window.confirm('Delete ' + label + ' "' + name + '"?')) return;
+    setBusy(true);
+    setErr('');
+    const response = await fetch('/api/structure', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, type }),
+    });
+    const result = await response.json();
+    setBusy(false);
+    if (!response.ok) {
+      setErr(result.error);
+      return;
+    }
+    window.location.reload();
+  }
+
+  async function submit(event: any) {
+    event.preventDefault();
+    setBusy(true);
+    setErr('');
+    const formData = new FormData(event.currentTarget);
+    const values = Object.fromEntries(formData);
+    const isAccount = mode === 'account';
+    const response = await fetch(isAccount ? '/api/accounts' : '/api/structure', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(isAccount ? values : { ...values, action: mode }),
+    });
+    const result = await response.json();
+    setBusy(false);
+    if (!response.ok) {
+      setErr(result.error);
+      return;
+    }
+    window.location.reload();
+  }
+
+  return <>
+    <div className="welcome-row">
+      <div>
+        <div className="eyebrow">ICT ADMINISTRATION</div>
+        <h1>College structure</h1>
+        <p>Academic departments, campus units and registered classes.</p>
+      </div>
+      <div className="welcome-actions">
+        <button className="secondary-btn" onClick={() => { setErr(''); setAccountRole('HOD'); setMode('account'); }}>
+          <Users size={15} /> Add staff account
+        </button>
+        <button className="primary-btn" onClick={() => { setErr(''); setMode('unit'); }}>
+          <Plus size={15} /> Add unit
+        </button>
+      </div>
+    </div>
+
+    <div className="structure-grid">
+      {data.units.map((unit: any) => <section className="panel structure-card" key={unit.id}>
+        <div className="dept-avatar dept-1">{unit.name.slice(0, 2).toUpperCase()}</div>
+        <span className="unit-type">{unit.type}</span>
+        <h2>{unit.name}</h2>
+        <p>{unit.code || 'Rwanda Polytechnic - Kigali College'}</p>
+        <div className="structure-count"><Users size={15} />{unit._count?.users ?? 0} accounts <span>·</span> <BookOpen size={15} />{unit._count?.cohorts ?? 0} classes</div>
+        <div className="cohort-list">
+          {data.cohorts.filter((cohort: any) => cohort.unitId === unit.id).map((cohort: any) => <span key={cohort.id}>
+            {cohort.name}
+            <button type="button" title={'Delete ' + cohort.name} onClick={() => remove(cohort.id, 'cohort', cohort.name)}>
+              <Trash2 size={13} />
+            </button>
+          </span>)}
+        </div>
+        <button type="button" className="manage-link" onClick={() => remove(unit.id, 'unit', unit.name)}>
+          <Trash2 size={13} /> Delete department
+        </button>
+        {unit.type === 'ACADEMIC' && <button className="manage-link" onClick={() => { setMode('cohort'); setErr(unit.id); }}>
+          <Plus size={13} /> Add class to {unit.name}
+        </button>}
+      </section>)}
+    </div>
+
+    {mode && <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && setMode('')}>
+      <div className="modal-card">
+        <div className="modal-head">
+          <div>
+            <span className="eyebrow">ICT ADMINISTRATION</span>
+            <h2>{mode === 'unit' ? 'Add campus unit' : mode === 'cohort' ? 'Register a class' : 'Create staff account'}</h2>
+          </div>
+          <button className="icon-button" onClick={() => setMode('')}><X size={18} /></button>
+        </div>
+        <form onSubmit={submit}>
+          {mode === 'unit' ? <>
+            <label>Unit name<input name="name" required placeholder="e.g. Civil Engineering or Hygiene" /></label>
+            <label>Unit type<select name="type"><option value="ACADEMIC">Academic department</option><option value="MANAGEMENT">Campus management unit</option></select></label>
+            <label>Short code<input name="code" placeholder="Optional" /></label>
+          </> : mode === 'cohort' ? <>
+            <label>Department<select name="unitId" defaultValue={err && err.length === 36 ? err : ''} required>
+              {data.units.filter((unit: any) => unit.type === 'ACADEMIC').map((unit: any) => <option value={unit.id} key={unit.id}>{unit.name}</option>)}
+            </select></label>
+            <label>Class name<input name="name" required placeholder="e.g. Year 1 Civil Engineering" /></label>
+          </> : <>
+            <label>Full name<input name="fullName" required placeholder="Name" /></label>
+            <label>Email<input name="email" type="email" required placeholder="name@rp.ac.rw" /></label>
+            <label>Role<select name="role" value={accountRole} onChange={(event) => setAccountRole(event.target.value)}>
+              <option value="PRINCIPAL">Principal</option>
+              <option value="HOD">Head of Department</option>
+              <option value="LECTURER">Teacher / Lecturer</option>
+              <option value="MANAGEMENT_HEAD">Management Unit Head</option>
+            </select></label>
+            <label>Department or unit<select key={accountRole} name="unitId" required={accountRole !== 'PRINCIPAL'} disabled={accountRole === 'PRINCIPAL'}>
+              <option value="">{accountRole === 'PRINCIPAL' ? 'No department needed' : accountRole === 'MANAGEMENT_HEAD' ? 'Select management unit' : 'Select academic department'}</option>
+              {accountUnits.map((unit: any) => <option key={unit.id} value={unit.id}>{unit.name}</option>)}
+            </select></label>
+            <label>Initial password<input name="password" type="password" minLength={12} maxLength={200} required placeholder="At least 12 characters" /></label>
+          </>}
+          {err && err.length !== 36 && <div className="error">{err}</div>}
+          <div className="modal-actions">
+            <button type="button" className="secondary-btn" onClick={() => setMode('')}>Cancel</button>
+            <button className="primary-btn" disabled={busy}>
+              {busy ? 'Saving…' : mode === 'account' ? <>{accountRole === 'LECTURER' ? 'Create teacher account' : 'Create account'} <Check size={15} /></> : <>Save changes <Check size={15} /></>}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>}
+  </>;
+}
 function UserDirectory(){const[data,D]=useState<any[]>([]),[q,Q]=useState("");useEffect(()=>{fetch("/api/directory").then(r=>r.json()).then(d=>D(d.users||[]))},[]);const rows=data.filter(u=>`${u.fullName} ${u.email} ${u.role} ${u.unit?.name||""}`.toLowerCase().includes(q.toLowerCase()));return <><div className="welcome-row"><div><div className="eyebrow">ICT ADMINISTRATION</div><h1>User directory</h1><p>Campus accounts, roles and class assignments.</p></div><div className="search-input compact"><Search size={15}/><input value={q} onChange={e=>Q(e.target.value)} placeholder="Search accounts"/></div></div><section className="panel full-panel"><div className="panel-heading"><div><h2>{rows.length} campus accounts</h2><p>Role and account status</p></div><Users size={18}/></div>{rows.map(u=><div className="person-row" key={u.id}><div className="avatar avatar-light">{u.fullName.split(" ").map((x:string)=>x[0]).slice(0,2).join("")}</div><div className="person-info"><b>{u.fullName}</b><small>{u.email} · {u.unit?.name||u.class?.name||"College-wide"}</small></div><span className="status-pill active">{u.role.replaceAll("_"," ")}</span></div>)}{!rows.length&&<Empty text="No matching accounts."/>}</section></>}

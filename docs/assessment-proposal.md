@@ -25,7 +25,7 @@ RP Sync is a mobile-first campus communication system for Rwanda Polytechnic –
 | Heads of Department | Publish to their department and manage lecturer invitations. |
 | Principal | Publish approved college-wide notices. |
 | Campus management heads | Publish relevant campus notices such as hostel or hygiene updates. |
-| Super Admin | Manage the college structure and accounts, publish college notices, and review analytics. |
+| Super Admin | Manage the college structure, create staff accounts, set initial teacher passwords, publish college notices, and review analytics. |
 
 ## Functional requirements
 
