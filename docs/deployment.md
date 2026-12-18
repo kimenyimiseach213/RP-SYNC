@@ -28,7 +28,7 @@ In the Vercel project settings, add these variables to the **Production** enviro
 | `APP_URL` | `https://rp-sync.vercel.app`; used to construct invitation links. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Optional. Configure only when email invitations should be sent. |
 
-After `DATABASE_URL` is set, configure the Vercel Build Command as `npm run db:migrate && npm run build`. This applies checked-in Prisma migrations before building. Trigger a production redeploy so the environment values and migrated schema take effect.
+The default Vercel build command (`npm run build`) now applies checked-in Prisma migrations on Production deployments before building the app. Preview deployments skip database migrations. If Production `DATABASE_URL` is missing, the build stops with a clear error because database-backed login and API routes cannot work without it. Trigger a production redeploy so the migration is applied before traffic reaches the new login code.
 
 Once the migrations have completed, seed the production database once with `npm run db:seed`, using the production database URL from a trusted terminal. Do not put the URL or generated session secret in GitHub, source code, screenshots, or chat. The demo records use `Password123!`; use them only for the public assessment demonstration, not for real campus data.
 
