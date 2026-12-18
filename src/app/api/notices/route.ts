@@ -25,7 +25,7 @@ export async function GET() {
       { audience: "ENTIRE_COLLEGE" }, { audience: "ALL_LECTURERS" },
       { audience: "DEPARTMENT_LECTURERS", unitId: actor.unitId },
       { audience: "DEPARTMENT_BOTH", unitId: actor.unitId },
-      { audience: "CLASS_MODULE", cohortId: { in: actor.assignments.map(a => a.cohortId) } },
+      { audience: "CLASS_MODULE", cohortId: { in: actor.assignments.map((assignment: { cohortId: string }) => assignment.cohortId) } },
     ];
   } else if (actor.role === "HOD") {
     where.OR = [{ senderId: actor.id }, { unitId: actor.unitId }, { audience: "ENTIRE_COLLEGE" }];
@@ -85,7 +85,7 @@ export async function POST(req: Request) {
   let cohortId: string | null = null, moduleId: string | null = null, unitId: string | null = actor.unitId;
   let recipients: any = {};
   if (actor.role === "LECTURER") {
-    const a = actor.assignments.find(x => x.cohortId === b.cohortId && x.moduleId === b.moduleId);
+    const a = actor.assignments.find((assignment: { cohortId: string; moduleId: string }) => assignment.cohortId === b.cohortId && assignment.moduleId === b.moduleId);
     if (!a || !a.cohort.active || !a.cohort.unit.active) return NextResponse.json({ error: "Choose an active assigned class/module pair." }, { status: 403 });
     audience = "CLASS_MODULE"; cohortId = a.cohortId; moduleId = a.moduleId; unitId = a.cohort.unitId;
     recipients = { classId: cohortId, role: "STUDENT", status: "ACTIVE" };
