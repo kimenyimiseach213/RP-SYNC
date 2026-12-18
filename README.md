@@ -6,7 +6,7 @@ RP Sync is a campus communication and notice tracking system for Rwanda Polytech
 
 - Next.js App Router and TypeScript for the web app and REST API.
 - Prisma ORM with MySQL/MariaDB.
-- `bcryptjs` password hashing, signed HTTP-only session cookies, and a basic login-attempt limit.
+- `bcryptjs` password hashing, signed HTTP-only session cookies, revocable eight-hour Bearer API tokens, and a basic login-attempt limit.
 - OpenAPI 3.0 API reference, available at `/api-docs.html` when the app is running.
 
 ## Live deployment
@@ -65,7 +65,7 @@ These are demonstration credentials. The production deployment cannot use them u
 
 ## API documentation
 
-For local development, visit <http://localhost:3000/api-docs.html>. The live Swagger UI is at <https://rp-sync.vercel.app/api-docs.html>. It reads the checked-in OpenAPI file at `/openapi.yaml`. Endpoints use JSON. Protected endpoints require the `rps_session` cookie established by `POST /api/auth/login`.
+For local development, visit <http://localhost:3000/api-docs.html>. The live Swagger UI is at <https://rp-sync.vercel.app/api-docs.html>. It reads the checked-in OpenAPI file at `/openapi.yaml`. Endpoints use JSON. Protected endpoints accept either the `rps_session` cookie or an `Authorization: Bearer <accessToken>` header. `POST /api/auth/login` returns an eight-hour access token; `POST /api/auth/logout` clears the cookie and revokes that user's active API tokens.
 
 ## Email invites
 

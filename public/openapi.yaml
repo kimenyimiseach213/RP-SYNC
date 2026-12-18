@@ -18,6 +18,7 @@ tags:
   - name: Teaching assignments
   - name: Analytics
 security:
+  - bearerAuth: []
   - sessionCookie: []
 paths:
   /api/auth/login:
@@ -37,20 +38,19 @@ paths:
                 password: { type: string, format: password, example: Password123! }
       responses:
         '200':
-          description: Signed in; sets the HTTP-only rps_session cookie.
+          description: Signed in; sets the HTTP-only session cookie and returns an eight-hour bearer access token. Store the bearer token securely and send it in the Authorization header for API requests.
           headers:
             Set-Cookie: { schema: { type: string } }
           content:
             application/json:
-              example: { user: { id: "40000000-0000-4000-8000-000000000001", fullName: "ICT Administrator", email: "admin@rp.ac.rw", role: SUPER_ADMIN } }
+              example: { user: { id: "40000000-0000-4000-8000-000000000001", fullName: "ICT Administrator", email: "admin@rp.ac.rw", role: SUPER_ADMIN }, accessToken: "returned-at-login", tokenType: "Bearer", expiresAt: "2026-12-18T16:00:00.000Z" }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '429': { description: Too many failed sign-in attempts from this client and account. }
   /api/auth/logout:
     post:
       tags: [Authentication]
-      summary: Sign out and clear the session cookie
-      security: []
+      summary: Sign out, clear the session cookie, and revoke the user's bearer tokens
       responses:
         '200':
           description: Session cleared.
@@ -373,11 +373,16 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
 components:
   securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque
+      description: Eight-hour access token returned by POST /api/auth/login. Tokens are stored as hashes and revoked by POST /api/auth/logout.
     sessionCookie:
       type: apiKey
       in: cookie
       name: rps_session
-      description: Set by POST /api/auth/login. It is HTTP-only and signed by the server.
+      description: Set by POST /api/auth/login. It is HTTP-only and signed by the server; browser requests may continue using this cookie.
   schemas:
     NoticeCreate:
       type: object

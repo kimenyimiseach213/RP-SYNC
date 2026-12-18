@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { compare } from "bcryptjs";
 import { db } from "@/lib/db";
-import { setSession } from "@/lib/auth";
+import { issueBearerToken, setSession } from "@/lib/auth";
 import { invalidJson, readJsonObject } from "@/lib/http";
 import { checkLoginRateLimit } from "@/lib/rate-limit";
 
@@ -30,7 +30,8 @@ export async function POST(request: Request) {
   }
 
   rateLimit.reset();
+  const bearer = await issueBearerToken(user.id);
   await setSession(user.id);
   await db.user.update({ where: { id: user.id }, data: { lastVisitedAt: new Date() } });
-  return NextResponse.json({ user: { id: user.id, fullName: user.fullName, email: user.email, role: user.role, class: user.class?.name, unit: user.unit?.name } });
+  return NextResponse.json({ user: { id: user.id, fullName: user.fullName, email: user.email, role: user.role, class: user.class?.name, unit: user.unit?.name }, ...bearer });
 }

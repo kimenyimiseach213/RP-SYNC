@@ -61,6 +61,7 @@ model User {
   unit Unit? @relation(fields: [unitId], references: [id])
   class Cohort? @relation(fields: [classId], references: [id])
   invites Invite[]
+  apiTokens ApiToken[]
   assignments TeachingAssignment[]
   notices Notice[]
   receipts NoticeReceipt[]
@@ -129,6 +130,19 @@ model Invite {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@index([expiresAt, usedAt])
   @@map("invites")
+}
+
+model ApiToken {
+  id String @id @default(uuid()) @db.Char(36)
+  tokenHash String @unique @map("token_hash") @db.Char(64)
+  userId String @map("user_id") @db.Char(36)
+  expiresAt DateTime @map("expires_at") @db.DateTime(3)
+  revokedAt DateTime? @map("revoked_at") @db.DateTime(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+  @@map("api_tokens")
 }
 
 model Notice {
