@@ -15,7 +15,7 @@ RP Sync is a campus communication and notice tracking system for Rwanda Polytech
 - Swagger UI: <https://rp-sync.vercel.app/api-docs.html>
 - OpenAPI specification: <https://rp-sync.vercel.app/openapi.yaml>
 
-The Vercel frontend is deployed. API operations and sign-in currently need a production MySQL-compatible database; Vercel runtime logs report that `DATABASE_URL` is not configured yet. See the [deployment guide](./docs/deployment.md) for the remaining setup.
+The application is deployed on Vercel and uses a hosted TiDB MySQL database. Vercel's build worker cannot reach the TiDB endpoint, so the `api_tokens` migration was applied from a trusted connection. See the [deployment guide](./docs/deployment.md) for future database updates.
 
 ## Run locally
 

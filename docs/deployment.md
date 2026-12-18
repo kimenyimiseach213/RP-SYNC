@@ -8,8 +8,8 @@ The Vercel Hobby plan is free within its usage limits. One MySQL-compatible opti
 
 - The public frontend and Swagger UI are deployed at [rp-sync.vercel.app](https://rp-sync.vercel.app) and [rp-sync.vercel.app/api-docs.html](https://rp-sync.vercel.app/api-docs.html).
 - The production OpenAPI specification points to the live domain at [rp-sync.vercel.app/openapi.yaml](https://rp-sync.vercel.app/openapi.yaml).
-- Vercel runtime logs confirm that `GET /api/structure` and `POST /api/auth/login` fail because the `DATABASE_URL` environment variable is missing. The UI therefore renders, but database-backed API operations and demo login are not ready.
-- A hosted MySQL-compatible database, production environment values, migration, seed, and live API verification remain before the deployment is presentation-ready.
+- The Production `DATABASE_URL` points to TiDB Cloud, but the Vercel build worker cannot reach the TiDB endpoint (`P1001`). The `api_tokens` migration was applied from a trusted connection; runtime sign-in is being verified.
+- Login and other database-backed routes still require the TiDB cluster to be running and seeded. Bearer tokens are stored as hashes and revoked on logout.
 
 ## 1. Prepare the database
 
@@ -28,7 +28,7 @@ In the Vercel project settings, add these variables to the **Production** enviro
 | `APP_URL` | `https://rp-sync.vercel.app`; used to construct invitation links. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Optional. Configure only when email invitations should be sent. |
 
-The default Vercel build command (`npm run build`) now applies checked-in Prisma migrations on Production deployments before building the app. Preview deployments skip database migrations. If Production `DATABASE_URL` is missing, the build stops with a clear error because database-backed login and API routes cannot work without it. Trigger a production redeploy so the migration is applied before traffic reaches the new login code.
+Keep Vercel's build command as `npm run build`; Vercel build workers currently cannot reach this TiDB endpoint to apply migrations. Apply future checked-in Prisma migrations from an environment that can connect to TiDB. The `20261218090000_add_api_tokens` migration has already been applied to Production.
 
 Once the migrations have completed, seed the production database once with `npm run db:seed`, using the production database URL from a trusted terminal. Do not put the URL or generated session secret in GitHub, source code, screenshots, or chat. The demo records use `Password123!`; use them only for the public assessment demonstration, not for real campus data.
 
