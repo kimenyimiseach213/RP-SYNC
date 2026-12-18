@@ -28,7 +28,7 @@ In the Vercel project settings, add these variables to the **Production** enviro
 | `APP_URL` | `https://rp-sync.vercel.app`; used to construct invitation links. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Optional. Configure only when email invitations should be sent. |
 
-Keep Vercel's build command as `npm run build`; Vercel build workers currently cannot reach this TiDB endpoint to apply migrations. Apply future checked-in Prisma migrations from an environment that can connect to TiDB. The `20261218090000_add_api_tokens` migration has already been applied to Production.
+Keep Vercel's build command as `npm run build`; this generates Prisma Client before compiling Next.js. Vercel build workers currently cannot reach this TiDB endpoint to apply migrations, so apply future checked-in Prisma migrations from an environment that can connect to TiDB. The `20261218090000_add_api_tokens` migration has already been applied to Production.
 
 Once the migrations have completed, seed the production database once with `npm run db:seed`, using the production database URL from a trusted terminal. Do not put the URL or generated session secret in GitHub, source code, screenshots, or chat. The demo records use `Password123!`; use them only for the public assessment demonstration, not for real campus data.
 
