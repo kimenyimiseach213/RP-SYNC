@@ -6,7 +6,7 @@ The Vercel Hobby plan is free within its usage limits. One MySQL-compatible opti
 
 ## Current deployment status
 
-- The public frontend and Swagger UI are deployed at [rp-sync.vercel.app](https://rp-sync.vercel.app) and [rp-sync.vercel.app/api-docs.html](https://rp-sync.vercel.app/api-docs.html).
+- The public frontend and Swagger UI are deployed at [rp-sync.vercel.app](https://rp-sync.vercel.app) and [rp-sync.vercel.app/lapi/doc](https://rp-sync.vercel.app/lapi/doc). Swagger UI is also available at [rp-sync.vercel.app/api-docs.html](https://rp-sync.vercel.app/api-docs.html).
 - The production OpenAPI specification points to the live domain at [rp-sync.vercel.app/openapi.yaml](https://rp-sync.vercel.app/openapi.yaml).
 - The Production `DATABASE_URL` points to TiDB Cloud, but the Vercel build worker cannot reach the TiDB endpoint (`P1001`). The `api_tokens` migration was applied from a trusted connection; runtime sign-in is being verified.
 - Login and other database-backed routes still require the TiDB cluster to be running and seeded. Bearer tokens are stored as hashes and revoked on logout.

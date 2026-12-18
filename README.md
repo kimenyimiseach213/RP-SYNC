@@ -12,7 +12,7 @@ RP Sync is a campus communication and notice tracking system for Rwanda Polytech
 ## Live deployment
 
 - Application: <https://rp-sync.vercel.app>
-- Swagger UI: <https://rp-sync.vercel.app/api-docs.html>
+- Swagger UI: <https://rp-sync.vercel.app/lapi/doc> (also available at <https://rp-sync.vercel.app/api-docs.html>)
 - OpenAPI specification: <https://rp-sync.vercel.app/openapi.yaml>
 
 The application is deployed on Vercel and uses a hosted TiDB MySQL database. Vercel's build worker cannot reach the TiDB endpoint, so the `api_tokens` migration was applied from a trusted connection. See the [deployment guide](./docs/deployment.md) for future database updates.
@@ -65,7 +65,7 @@ These are demonstration credentials. The production deployment cannot use them u
 
 ## API documentation
 
-For local development, visit <http://localhost:3000/api-docs.html>. The live Swagger UI is at <https://rp-sync.vercel.app/api-docs.html>. It reads the checked-in OpenAPI file at `/openapi.yaml`. Endpoints use JSON. Protected endpoints accept either the `rps_session` cookie or an `Authorization: Bearer <accessToken>` header. `POST /api/auth/login` returns an eight-hour access token; `POST /api/auth/logout` clears the cookie and revokes that user's active API tokens.
+For local development, visit <http://localhost:3000/api-docs.html>. The live Swagger UI is at <https://rp-sync.vercel.app/lapi/doc> (also available at <https://rp-sync.vercel.app/api-docs.html>). It reads the checked-in OpenAPI file at `/openapi.yaml`. Endpoints use JSON. Protected endpoints accept either the `rps_session` cookie or an `Authorization: Bearer <accessToken>` header. `POST /api/auth/login` returns an eight-hour access token; `POST /api/auth/logout` clears the cookie and revokes that user's active API tokens.
 
 ## Email invites
 
